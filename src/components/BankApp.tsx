@@ -1120,7 +1120,7 @@ export default function BankApp({
                       <Alert
                         type="info"
                         showIcon
-                        className="mt-2"
+                        style={{ marginTop: 10 }}
                         title="Email này chưa có tài khoản — bạn vẫn chuyển trước được. Tiền sẽ giữ ở trạng thái Chờ nhận (có thể huỷ hoàn tiền bất kỳ lúc nào), và khi họ đăng ký đúng email này sẽ nhận ngay!"
                       />
                     )}
@@ -1163,7 +1163,7 @@ export default function BankApp({
                       maxLength={500}
                       showCount
                     />
-                    <Space wrap size={[6, 6]} style={{ marginTop: 10 }}>
+                    <Space wrap size={[6, 6]} style={{ marginTop: 14 }}>
                       {FUNNY_MESSAGE_PRESETS.slice(0, 4).map((preset) => (
                         <Tag
                           key={preset}
@@ -1181,17 +1181,17 @@ export default function BankApp({
                   </Form.Item>
 
                   <div className="mb-5 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Space>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <Space size={8}>
                         <Switch
                           checked={notifyTeams}
                           disabled={transferring}
                           onChange={setNotifyTeams}
                           size="small"
                         />
-                        <MessageSquare className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                        <MessageSquare className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
                         <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                          Nhắn thông báo Flow bot trên Teams (cho cả 2 người)
+                          Nhắn Teams cho cả 2 người
                         </span>
                       </Space>
                       <Button

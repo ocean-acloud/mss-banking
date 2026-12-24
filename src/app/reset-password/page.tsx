@@ -77,7 +77,7 @@ export default function ResetPasswordPage() {
                   type="error"
                   showIcon
                   title={error}
-                  className="mb-4"
+                  style={{ marginBottom: 16 }}
                   closable={!loading}
                   onClose={() => setError("")}
                 />

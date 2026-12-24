@@ -193,7 +193,7 @@ export default function AuthScreen({
                   type="error"
                   showIcon
                   title={error}
-                  className="mb-4"
+                  style={{ marginBottom: 16 }}
                   closable={!loading}
                   onClose={() => setError("")}
                 />
@@ -204,7 +204,7 @@ export default function AuthScreen({
                   type="success"
                   showIcon
                   title={successMsg}
-                  className="mb-4"
+                  style={{ marginBottom: 16 }}
                 />
               )}
 
@@ -213,7 +213,7 @@ export default function AuthScreen({
                   type="info"
                   showIcon
                   title={`Đăng ký bằng đúng email ${initialEmail} để nhận ngay 100.000 aCC khởi nghiệp cùng mọi khoản tiền đang chờ sẵn!`}
-                  className="mb-4"
+                  style={{ marginBottom: 16 }}
                 />
               )}
 

@@ -99,7 +99,7 @@ export default function CaptchaBox({
         />
       </div>
 
-      {error && <Alert type="error" showIcon title={error} className="mt-3" />}
+      {error && <Alert type="error" showIcon title={error} style={{ marginTop: 12 }} />}
     </div>
   );
 }

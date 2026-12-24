@@ -8,6 +8,7 @@ import {
   Form,
   Input,
   Segmented,
+  Spin,
   Typography,
 } from "antd";
 import {
@@ -144,6 +145,17 @@ export default function AuthScreen({
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-[var(--app-bg)] px-4 py-10">
+      <Spin
+        fullscreen
+        spinning={loading}
+        description={
+          mode === "login"
+            ? "Đang đăng nhập..."
+            : mode === "register"
+            ? "Đang tạo tài khoản..."
+            : "Đang gửi email đặt lại mật khẩu..."
+        }
+      />
       <div className="fixed top-4 right-4 z-20">
         <ThemeSwitcher />
       </div>

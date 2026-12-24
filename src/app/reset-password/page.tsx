@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Card, Form, Input, Result, Typography } from "antd";
+import { Alert, Button, Card, Form, Input, Result, Spin, Typography } from "antd";
 import { KeyRound, Landmark } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import ThemeSwitcher from "@/components/ThemeSwitcher";
@@ -44,6 +44,7 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center bg-[var(--app-bg)] px-4 py-10">
+      <Spin fullscreen spinning={loading} description="Đang cập nhật mật khẩu..." />
       <div className="fixed top-4 right-4 z-20">
         <ThemeSwitcher />
       </div>

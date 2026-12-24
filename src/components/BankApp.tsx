@@ -208,6 +208,8 @@ export default function BankApp({
   const [transferMsg, setTransferMsg] = useState(FUNNY_MESSAGE_PRESETS[0]);
   const [notifyTeams, setNotifyTeams] = useState(true);
   const [transferring, setTransferring] = useState(false);
+  const [scanningQr, setScanningQr] = useState(false);
+  const [childBusyMessage, setChildBusyMessage] = useState<string | null>(null);
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() =>
     typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())
   );
@@ -426,6 +428,7 @@ export default function BankApp({
 
   // Dynamically import jsQR only when user actually uploads a QR image
   async function handleScanQrFile(file: File) {
+    setScanningQr(true);
     try {
       const [{ default: jsQR }, bitmap] = await Promise.all([
         import("jsqr"),
@@ -461,6 +464,8 @@ export default function BankApp({
       }
     } catch {
       notify("Không thể đọc file ảnh QR.", "error");
+    } finally {
+      setScanningQr(false);
     }
   }
 
@@ -689,6 +694,21 @@ export default function BankApp({
     [isDesktop]
   );
 
+  const globalBusyMessage = loggingOut
+    ? "Đang đăng xuất..."
+    : transferring
+    ? "Đang xử lý chuyển khoản..."
+    : cancellingId !== null
+    ? "Đang huỷ giao dịch & hoàn tiền..."
+    : scanningQr
+    ? "Đang đọc mã QR..."
+    : childBusyMessage
+    ? childBusyMessage
+    : refreshing
+    ? "Đang đồng bộ dữ liệu..."
+    : null;
+  const isGlobalBusy = Boolean(globalBusyMessage);
+
   if (loading) {
     return <FullAppSkeleton />;
   }
@@ -709,14 +729,17 @@ export default function BankApp({
 
   return (
     <Layout style={{ minHeight: "100vh", background: "var(--app-bg)" }}>
-      <Spin fullscreen spinning={loggingOut} description="Đang đăng xuất..." />
+      <Spin fullscreen spinning={isGlobalBusy} description={globalBusyMessage || undefined} />
       {/* Clean Responsive Top Navigation Bar */}
       <header className="sticky top-0 z-30 h-16 w-full border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <button
             type="button"
-            onClick={() => setActiveTab("home")}
-            className="flex shrink-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0"
+            disabled={isGlobalBusy}
+            onClick={() => {
+              if (!isGlobalBusy) setActiveTab("home");
+            }}
+            className="flex shrink-0 cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white">
               <Landmark className="h-5 w-5" />
@@ -739,8 +762,11 @@ export default function BankApp({
                   <button
                     key={item.key}
                     type="button"
-                    onClick={() => setActiveTab(item.key)}
-                    className={`relative flex h-full cursor-pointer items-center gap-2 whitespace-nowrap border-0 bg-transparent px-3.5 text-sm font-semibold transition ${
+                    disabled={isGlobalBusy}
+                    onClick={() => {
+                      if (!isGlobalBusy) setActiveTab(item.key);
+                    }}
+                    className={`relative flex h-full cursor-pointer items-center gap-2 whitespace-nowrap border-0 bg-transparent px-3.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                       active
                         ? "text-teal-700 dark:text-teal-400"
                         : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
@@ -774,6 +800,7 @@ export default function BankApp({
                 size="small"
                 icon={<LogOut className="h-3.5 w-3.5" />}
                 loading={loggingOut}
+                disabled={isGlobalBusy}
                 onClick={handleLogout}
               >
                 {isDesktop ? "Đăng xuất" : null}
@@ -806,6 +833,7 @@ export default function BankApp({
           <Button
             icon={<RefreshCw className="h-3.5 w-3.5" />}
             loading={refreshing}
+            disabled={isGlobalBusy}
             onClick={() => loadMe(true)}
           >
             Làm mới
@@ -887,6 +915,7 @@ export default function BankApp({
                 block
                 size="large"
                 icon={<Send className="h-4 w-4" />}
+                disabled={isGlobalBusy}
                 onClick={() => setActiveTab("transfer")}
                 style={{ height: 48, fontWeight: 600 }}
               >
@@ -896,6 +925,7 @@ export default function BankApp({
                 block
                 size="large"
                 icon={<QrCode className="h-4 w-4" />}
+                disabled={isGlobalBusy}
                 onClick={() => setActiveTab("qr")}
                 style={{ height: 48, fontWeight: 600 }}
               >
@@ -905,6 +935,7 @@ export default function BankApp({
                 block
                 size="large"
                 icon={<Banknote className="h-4 w-4" />}
+                disabled={isGlobalBusy}
                 onClick={() => {
                   setCashSubTab("withdraw");
                   setActiveTab("cash");
@@ -917,6 +948,7 @@ export default function BankApp({
                 block
                 size="large"
                 icon={<UploadIcon className="h-4 w-4" />}
+                disabled={isGlobalBusy}
                 onClick={() => {
                   setCashSubTab("deposit");
                   setActiveTab("cash");
@@ -964,14 +996,14 @@ export default function BankApp({
                           okText="Huỷ & hoàn tiền"
                           cancelText="Giữ lại"
                           onConfirm={() => handleCancelPending(p.id)}
-                          disabled={cancellingId !== null}
+                          disabled={isGlobalBusy || cancellingId !== null}
                         >
                           <Button
                             size="small"
                             danger
                             icon={<Undo2 className="h-3.5 w-3.5" />}
                             loading={cancellingId === p.id}
-                            disabled={cancellingId !== null && cancellingId !== p.id}
+                            disabled={isGlobalBusy && cancellingId !== p.id}
                           >
                             Huỷ
                           </Button>
@@ -992,7 +1024,7 @@ export default function BankApp({
                   size="small"
                   block={!isDesktop}
                   value={txFilter}
-                  disabled={txLoading}
+                  disabled={txLoading || isGlobalBusy}
                   onChange={(val) => {
                     setTxFilter(val);
                     setTxPage(1);
@@ -1029,7 +1061,8 @@ export default function BankApp({
                     },
                   }}
                   onRow={(record) => ({
-                    onClick: () =>
+                    onClick: () => {
+                      if (isGlobalBusy) return;
                       setReceipt({
                         txCode: record.txCode,
                         status: record.status,
@@ -1046,8 +1079,9 @@ export default function BankApp({
                         message: record.message,
                         createdAt: record.createdAt,
                         webhookStatus: record.webhookStatus,
-                      }),
-                    className: "cursor-pointer",
+                      });
+                    },
+                    className: isGlobalBusy ? "cursor-not-allowed opacity-70" : "cursor-pointer",
                   })}
                   locale={{ emptyText: "Chưa có giao dịch nào." }}
                 />
@@ -1061,7 +1095,7 @@ export default function BankApp({
           <Row gutter={[20, 20]}>
             <Col xs={24} lg={16}>
               <Card>
-                <Form layout="vertical" disabled={transferring} onFinish={handleTransfer}>
+                <Form layout="vertical" disabled={transferring || isGlobalBusy} onFinish={handleTransfer}>
                   {directory.length > 0 && (
                     <Form.Item label="Người nhận gần đây">
                       <Space wrap size={[6, 6]}>
@@ -1070,7 +1104,7 @@ export default function BankApp({
                             key={d.id}
                             size="small"
                             type={toAccount === d.accountNumber ? "primary" : "default"}
-                            disabled={transferring}
+                            disabled={transferring || isGlobalBusy}
                             onClick={() => {
                               setToAccount(d.accountNumber);
                               setLookupResult(d);
@@ -1090,7 +1124,7 @@ export default function BankApp({
                     <Upload
                       accept="image/*"
                       showUploadList={false}
-                      disabled={transferring}
+                      disabled={transferring || isGlobalBusy}
                       beforeUpload={(file) => {
                         handleScanQrFile(file);
                         return false;
@@ -1098,7 +1132,8 @@ export default function BankApp({
                     >
                       <Button
                         size="small"
-                        disabled={transferring}
+                        disabled={transferring || isGlobalBusy}
+                        loading={scanningQr}
                         icon={<ScanLine className="h-3.5 w-3.5" />}
                       >
                         Quét ảnh QR
@@ -1151,7 +1186,7 @@ export default function BankApp({
                         <Button
                           key={amt}
                           size="small"
-                          disabled={transferring}
+                          disabled={transferring || isGlobalBusy}
                           onClick={() => setTransferAmount(amt)}
                         >
                           {formatCredits(amt)}
@@ -1174,10 +1209,10 @@ export default function BankApp({
                         <Tag
                           key={preset}
                           className={`select-none ${
-                            transferring ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                            transferring || isGlobalBusy ? "cursor-not-allowed opacity-50" : "cursor-pointer"
                           }`}
                           onClick={() => {
-                            if (!transferring) setTransferMsg(preset);
+                            if (!transferring && !isGlobalBusy) setTransferMsg(preset);
                           }}
                         >
                           {preset}
@@ -1191,7 +1226,7 @@ export default function BankApp({
                       <Space size={8}>
                         <Switch
                           checked={notifyTeams}
-                          disabled={transferring}
+                          disabled={transferring || isGlobalBusy}
                           onChange={setNotifyTeams}
                           size="small"
                         />
@@ -1203,7 +1238,7 @@ export default function BankApp({
                       <Button
                         size="small"
                         icon={<Eye className="h-3.5 w-3.5" />}
-                        disabled={transferring}
+                        disabled={transferring || isGlobalBusy}
                         onClick={() => setTeamsPreviewOpen(true)}
                       >
                         Xem trước thẻ Teams
@@ -1251,6 +1286,7 @@ export default function BankApp({
             user={user}
             initialSubTab={cashSubTab}
             onBalanceChanged={() => loadMe()}
+            onBusyChange={setChildBusyMessage}
             notify={notify}
           />
         )}
@@ -1265,8 +1301,11 @@ export default function BankApp({
               <button
                 key={item.key}
                 type="button"
-                onClick={() => setActiveTab(item.key)}
-                className={`flex flex-col items-center justify-center gap-1 rounded-lg border-0 bg-transparent px-1 py-1 text-[11px] font-semibold transition ${
+                disabled={isGlobalBusy}
+                onClick={() => {
+                  if (!isGlobalBusy) setActiveTab(item.key);
+                }}
+                className={`flex flex-col items-center justify-center gap-1 rounded-lg border-0 bg-transparent px-1 py-1 text-[11px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                   active
                     ? "text-teal-700 dark:text-teal-400"
                     : "text-slate-500 dark:text-slate-400"

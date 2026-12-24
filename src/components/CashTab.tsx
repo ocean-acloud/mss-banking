@@ -27,6 +27,7 @@ interface CashTabProps {
   user: PublicUser;
   initialSubTab?: "withdraw" | "deposit" | "rewards";
   onBalanceChanged: () => Promise<void>;
+  onBusyChange?: (message: string | null) => void;
   notify: (msg: string, type?: "success" | "error" | "info") => void;
 }
 
@@ -37,6 +38,7 @@ export default function CashTab({
   user,
   initialSubTab = "withdraw",
   onBalanceChanged,
+  onBusyChange,
   notify,
 }: CashTabProps) {
   const [activeSubTab, setActiveSubTab] = useState<"withdraw" | "deposit" | "rewards">(initialSubTab);
@@ -88,6 +90,25 @@ export default function CashTab({
   const [toppingUp, setToppingUp] = useState(false);
 
   const anyBusy = withdrawing || depositing || checkingIn || toppingUp;
+  const busyMessage = withdrawing
+    ? "Đang tạo tờ tiền mặt PNG..."
+    : depositing
+    ? "Đang xác minh & nạp tờ tiền..."
+    : checkingIn
+    ? "Đang điểm danh nhận thưởng..."
+    : toppingUp
+    ? "Đang xử lý trợ cấp..."
+    : null;
+
+  useEffect(() => {
+    onBusyChange?.(busyMessage);
+  }, [busyMessage, onBusyChange]);
+
+  useEffect(() => {
+    return () => {
+      onBusyChange?.(null);
+    };
+  }, [onBusyChange]);
 
   const loadRewardsStatus = useCallback(async () => {
     setRewardsLoading(true);
@@ -385,10 +406,13 @@ export default function CashTab({
     <Card>
       <Tabs
         activeKey={activeSubTab}
-        onChange={(k) => setActiveSubTab(k as "withdraw" | "deposit" | "rewards")}
+        onChange={(k) => {
+          if (!anyBusy) setActiveSubTab(k as "withdraw" | "deposit" | "rewards");
+        }}
         items={[
           {
             key: "withdraw",
+            disabled: anyBusy,
             label: (
               <span className="inline-flex items-center gap-1.5">
                 <Banknote className="h-4 w-4" />
@@ -512,6 +536,7 @@ export default function CashTab({
           },
           {
             key: "deposit",
+            disabled: anyBusy,
             label: (
               <span className="inline-flex items-center gap-1.5">
                 <UploadIcon className="h-4 w-4" />
@@ -594,6 +619,7 @@ export default function CashTab({
           },
           {
             key: "rewards",
+            disabled: anyBusy,
             label: (
               <span className="inline-flex items-center gap-1.5">
                 <Gift className="h-4 w-4" />

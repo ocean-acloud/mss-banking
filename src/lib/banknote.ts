@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import QRCode from "qrcode";
+import { Resvg } from "@resvg/resvg-js";
 import { PNG } from "pngjs";
 import jsQR from "jsqr";
 import { formatCredits, numberToVietnameseWords } from "./format";
@@ -380,23 +381,6 @@ export async function renderBanknotePng(options: {
     <!-- Small funny bottom-left caption -->
     <text x="56" y="378" font-family="Noto Sans, Segoe UI, Arial, sans-serif" font-size="10.5" fill="rgba(255,255,255,0.72)">${escapeXml(theme.tagline)}</text>
   </svg>`;
-
-  // Dynamically load native @resvg/resvg-js
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval
-  const req = eval("require") as NodeRequire;
-  const { Resvg } = req("@resvg/resvg-js") as {
-    Resvg: new (
-      svg: string,
-      opts?: {
-        fitTo?: { mode: "width"; value: number };
-        font?: {
-          fontFiles?: string[];
-          loadSystemFonts?: boolean;
-          defaultFontFamily?: string;
-        };
-      }
-    ) => { render: () => { asPng: () => Buffer } };
-  };
 
   const fontDir = path.join(process.cwd(), "src", "assets", "fonts");
   const fontFiles = [

@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@resvg/resvg-js"],
   outputFileTracingIncludes: {
-    "/api/banknotes/withdraw": ["./src/assets/fonts/**"],
+    "/api/banknotes/withdraw": [
+      "./src/assets/fonts/**",
+      "./node_modules/@resvg/**",
+    ],
   },
   turbopack: {
     rules: {

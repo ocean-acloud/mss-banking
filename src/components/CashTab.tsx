@@ -548,8 +548,8 @@ export default function CashTab({
                 layout="vertical"
                 disabled={depositing || anyBusy}
                 onFinish={handleDeposit}
-                className="flex flex-col gap-5 pt-2"
               >
+                <div className="flex flex-col gap-5 pt-2">
                 <Alert
                   type="info"
                   showIcon
@@ -614,6 +614,7 @@ export default function CashTab({
                 >
                   Xác minh và nạp tiền
                 </Button>
+                </div>
               </Form>
             ),
           },
@@ -627,7 +628,9 @@ export default function CashTab({
               </span>
             ),
             children: rewardsLoading ? (
-              <Skeleton active paragraph={{ rows: 6 }} className="pt-2" />
+              <div className="pt-2">
+                <Skeleton active paragraph={{ rows: 6 }} />
+              </div>
             ) : (
               <div className="flex flex-col gap-5 pt-2">
                 {/* 1. Daily Check-in */}
@@ -658,8 +661,8 @@ export default function CashTab({
                       layout="vertical"
                       disabled={checkingIn || anyBusy}
                       onFinish={handleDailyCheckin}
-                      className="flex flex-col gap-4"
                     >
+                      <div className="flex flex-col gap-4">
                       <Typography.Text type="secondary" style={{ fontSize: 13 }}>
                         Giải CAPTCHA để quay thưởng ngẫu nhiên từ 5.000 đến 20.000 aCloud Credits mỗi ngày.
                       </Typography.Text>
@@ -682,6 +685,7 @@ export default function CashTab({
                       >
                         Điểm danh nhận thưởng ngay
                       </Button>
+                      </div>
                     </Form>
                   )}
                 </Card>
@@ -712,8 +716,8 @@ export default function CashTab({
                       layout="vertical"
                       disabled={toppingUp || anyBusy}
                       onFinish={handleFaucetTopup}
-                      className="flex flex-col gap-4"
                     >
+                      <div className="flex flex-col gap-4">
                       <Form.Item label="Chọn nhanh số tiền" style={{ marginBottom: 0 }}>
                         <Space wrap>
                           {TOPUP_PRESETS.map((amt) => (
@@ -773,6 +777,7 @@ export default function CashTab({
                       >
                         Nhận trợ cấp +{formatCredits(topupAmount)}
                       </Button>
+                      </div>
                     </Form>
                   )}
                 </Card>

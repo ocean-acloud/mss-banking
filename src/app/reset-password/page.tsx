@@ -136,7 +136,7 @@ export default function ResetPasswordPage() {
                   block
                   disabled={loading}
                   onClick={() => router.push("/")}
-                  className="mt-2.5"
+                  style={{ marginTop: 10 }}
                 >
                   Quay lại đăng nhập
                 </Button>

@@ -192,7 +192,7 @@ export default function AuthScreen({
                 disabled={loading}
                 value={mode}
                 onChange={handleModeChange}
-                className="mb-6"
+                style={{ marginBottom: 20 }}
                 options={[
                   { label: "Đăng nhập", value: "login" },
                   { label: "Đăng ký", value: "register" },

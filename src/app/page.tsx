@@ -1,5 +1,5 @@
 import BankApp from "@/components/BankApp";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getAuthenticatedContext } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
@@ -8,8 +8,11 @@ export default async function HomePage({
 }: {
   searchParams: Promise<{ auth_error?: string; mode?: string; email?: string }>;
 }) {
-  const params = await searchParams;
-  const configured = isSupabaseConfigured();
+  const [params, ctx] = await Promise.all([
+    searchParams,
+    getAuthenticatedContext(),
+  ]);
+
   const initialAuthError =
     params.auth_error === "link_invalid"
       ? "Liên kết xác nhận hoặc đặt lại mật khẩu không hợp lệ hoặc đã hết hạn. Vui lòng thử lại."
@@ -24,7 +27,8 @@ export default async function HomePage({
 
   return (
     <BankApp
-      initialConfigured={configured}
+      initialConfigured={ctx.configured}
+      initialUser={ctx.profile}
       initialAuthError={initialAuthError}
       initialAuthMode={initialMode}
       initialAuthEmail={initialEmail}

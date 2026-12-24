@@ -22,6 +22,7 @@ import {
   Segmented,
   Skeleton,
   Space,
+  Spin,
   Statistic,
   Switch,
   Table,
@@ -95,6 +96,7 @@ type TxFilterType = "ALL" | "TRANSFER" | "CASH";
 
 interface BankAppProps {
   initialConfigured: boolean;
+  initialUser: PublicUser | null;
   initialAuthError?: string;
   initialAuthMode?: "login" | "register" | "forgot";
   initialAuthEmail?: string;
@@ -169,6 +171,7 @@ function FullAppSkeleton() {
 
 export default function BankApp({
   initialConfigured,
+  initialUser,
   initialAuthError,
   initialAuthMode = "login",
   initialAuthEmail = "",
@@ -179,10 +182,10 @@ export default function BankApp({
   const showUserName = Boolean(screens.lg);
 
   const [configured] = useState(initialConfigured);
-  const [loading, setLoading] = useState(initialConfigured);
+  const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [user, setUser] = useState<PublicUser | null>(null);
+  const [user, setUser] = useState<PublicUser | null>(initialUser);
   const [directory, setDirectory] = useState<DirectoryUser[]>([]);
   const [activeTab, setActiveTab] = useState<TabId>("home");
   const [cashSubTab, setCashSubTab] = useState<"withdraw" | "deposit">("withdraw");
@@ -349,9 +352,11 @@ export default function BankApp({
   );
 
   useEffect(() => {
-    loadMe();
+    if (configured && initialUser) {
+      loadMe();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [configured]);
+  }, [configured, initialUser]);
 
   useEffect(() => {
     if (!user) return;
@@ -704,6 +709,7 @@ export default function BankApp({
 
   return (
     <Layout style={{ minHeight: "100vh", background: "var(--app-bg)" }}>
+      <Spin fullscreen spinning={loggingOut} description="Đang đăng xuất..." />
       {/* Clean Responsive Top Navigation Bar */}
       <header className="sticky top-0 z-30 h-16 w-full border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto flex h-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
